@@ -1,0 +1,66 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editors and local workspace settings
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+Important.txt
+*.pem
+*.key
+
+# Package manager caches
+.npm-cache/
+.npm/
+.pnpm-store/
+.yarn/cache/
+
+# Node / Next.js
+node_modules/
+**/node_modules/
+backend/.next/
+backend/out/
+backend/build/
+backend/coverage/
+backend/next-env.d.ts
+backend/*.tsbuildinfo
+
+# Flutter / Dart
+frontend/yh_primary_care_mobile/.dart_tool/
+frontend/yh_primary_care_mobile/.flutter-plugins
+frontend/yh_primary_care_mobile/.flutter-plugins-dependencies
+frontend/yh_primary_care_mobile/.pub-cache/
+frontend/yh_primary_care_mobile/.pub/
+frontend/yh_primary_care_mobile/build/
+frontend/yh_primary_care_mobile/coverage/
+frontend/yh_primary_care_mobile/android/local.properties
+frontend/yh_primary_care_mobile/android/app/debug/
+frontend/yh_primary_care_mobile/android/app/profile/
+frontend/yh_primary_care_mobile/android/app/release/
+frontend/yh_primary_care_mobile/ios/Flutter/Generated.xcconfig
+frontend/yh_primary_care_mobile/ios/Flutter/flutter_export_environment.sh
+frontend/yh_primary_care_mobile/ios/Flutter/ephemeral/
+frontend/yh_primary_care_mobile/linux/flutter/ephemeral/
+frontend/yh_primary_care_mobile/macos/Flutter/ephemeral/
+frontend/yh_primary_care_mobile/windows/flutter/ephemeral/
+
+# Render/local build bootstrap
+.render/
+
+# Deployment tooling
+.vercel/
