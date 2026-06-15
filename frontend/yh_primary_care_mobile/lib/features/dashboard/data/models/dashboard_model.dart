@@ -43,6 +43,7 @@ class DashboardModel {
   final int p2;
   final int p3;
   final int p4;
+  final int p5;
 
   final List<DashboardPatient> patients;
 
@@ -52,6 +53,7 @@ class DashboardModel {
     required this.p2,
     required this.p3,
     required this.p4,
+    required this.p5,
     required this.patients,
   });
 
@@ -64,6 +66,7 @@ class DashboardModel {
       p2: _intValue(summary['p2']),
       p3: _intValue(summary['p3']),
       p4: _intValue(summary['p4']),
+      p5: _intValue(summary['p5']),
       patients: ((json['patients'] as List?) ?? [])
           .map(
             (e) => DashboardPatient.fromJson(
