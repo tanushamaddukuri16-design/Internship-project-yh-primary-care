@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import '../data/models/dashboard_model.dart';
 import '../providers/dashboard_providers.dart';
 import '../../auth/providers/auth_providers.dart';
@@ -157,6 +156,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           },
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PriorityCard(
+                          title: "P5",
+                          count: dashboard.p5.toString(),
+                          subtitle: "Non-Urgent",
+                          color: const Color(0xFF2563EB),
+                          selected: _selectedPriority == 'P5',
+                          onTap: () {
+                            _selectPriority('P5');
+                          },
+                        ),
+                      ),
+
+                      const SizedBox(width: 12),
+
+                      const Spacer(),
                     ],
                   ),
 
@@ -384,8 +404,10 @@ String _priorityQueueTitle(String priority) {
       return 'Severe Patients';
     case 'P3':
       return 'Moderate Patients';
-    case 'P4':
+     case 'P4':
       return 'Stable Patients';
+    case 'P5':
+      return 'Non-Urgent Patients';
     default:
       return '$priority Patients';
   }
@@ -447,8 +469,10 @@ Color _priorityColor(String priority) {
       return const Color(0xFFF59E0B);
     case 'P3':
       return const Color(0xFFEAB308);
-    case 'P4':
+      case 'P4':
       return const Color(0xFF16A34A);
+    case 'P5':
+      return const Color(0xFF2563EB);
     default:
       return DashboardScreen.primaryColor;
   }

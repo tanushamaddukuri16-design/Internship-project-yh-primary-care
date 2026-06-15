@@ -42,9 +42,12 @@ export function calculatePriority(data: {
   } else if (score > 0) {
     priority = "P3";
     summary = "Moderate observation abnormality";
-  } else {
+  } else if (score === 0 && data.gcs >= 15) {
     priority = "P4";
     summary = "Stable observations";
+  } else {
+    priority = "P5";
+    summary = "Non-urgent — minor complaint, no abnormal vitals detected";
   }
 
   return {

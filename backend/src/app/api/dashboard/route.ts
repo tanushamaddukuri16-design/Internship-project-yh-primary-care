@@ -7,6 +7,7 @@ const priorityRank: Record<string, number> = {
   P2: 2,
   P3: 3,
   P4: 4,
+  P5: 5,
 };
 
 export async function GET(req: NextRequest) {
@@ -74,11 +75,16 @@ export async function GET(req: NextRequest) {
         patients?.filter(
           (patient) => patient.current_priority === "P3"
         ).length ?? 0,
-
+    
       p4:
-        patients?.filter(
-          (patient) => !patient.current_priority || patient.current_priority === "P4"
-        ).length ?? 0,
+      patients?.filter(
+        (patient) => patient.current_priority === "P4"
+      ).length ?? 0,
+
+      p5:
+      patients?.filter(
+        (patient) => !patient.current_priority || patient.current_priority === "P5"
+      ).length ?? 0,
     };
 
     return NextResponse.json({
