@@ -14,8 +14,8 @@ export async function POST(req: NextRequest) {
     const authUser = authenticateRequest(req);
     requireAnyRole(
       authUser,
-      ["NURSE", "ADMIN"],
-      "Only nurses can register patients"
+      ["RECEPTION", "ADMIN"],
+      "Only receptionists can register patients"
     );
 
     const body = await req.json();

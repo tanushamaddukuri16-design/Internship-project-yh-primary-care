@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../patients/data/patient_service.dart';
-import '../../patients/data/models/patient.dart'; 
 
 class ReceptionScreen extends ConsumerStatefulWidget {
   const ReceptionScreen({super.key});
@@ -47,30 +46,29 @@ class _ReceptionScreenState extends ConsumerState<ReceptionScreen> {
 
       final service = PatientService();
       final patient = await service.createPatient(
-      token: session.token,
-      firstName: _firstNameController.text.trim(),
-      lastName: _lastNameController.text.trim(),
-      age: int.tryParse(_ageController.text) ?? 0,
-      gender: _gender,
-      phone: _phoneController.text.trim(),
-    );
+        token: session.token,
+        firstName: _firstNameController.text.trim(),
+        lastName: _lastNameController.text.trim(),
+        age: int.tryParse(_ageController.text) ?? 0,
+        gender: _gender,
+        phone: _phoneController.text.trim(),
+      );
 
-    setState(() {
-      _generatedId = patient.patientCode;
-      _isLoading = false;
-    });
+      setState(() {
+        _generatedId = patient.patientCode;
+        _isLoading = false;
+      });
 
       _firstNameController.clear();
       _lastNameController.clear();
       _ageController.clear();
       _phoneController.clear();
-
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${e.toString()}')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
       }
     }
   }
@@ -127,8 +125,11 @@ class _ReceptionScreenState extends ConsumerState<ReceptionScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Icon(Icons.check_circle,
-                          color: Color(0xFF16A34A), size: 40),
+                      const Icon(
+                        Icons.check_circle,
+                        color: Color(0xFF16A34A),
+                        size: 40,
+                      ),
                       const SizedBox(height: 8),
                       const Text(
                         'Patient Registered!',
@@ -213,8 +214,8 @@ class _ReceptionScreenState extends ConsumerState<ReceptionScreen> {
       keyboardType: isNumber
           ? TextInputType.number
           : isPhone
-              ? TextInputType.phone
-              : TextInputType.text,
+          ? TextInputType.phone
+          : TextInputType.text,
       decoration: InputDecoration(
         labelText: label,
         filled: true,
@@ -229,7 +230,7 @@ class _ReceptionScreenState extends ConsumerState<ReceptionScreen> {
 
   Widget _buildGenderDropdown() {
     return DropdownButtonFormField<String>(
-      value: _gender,
+      initialValue: _gender,
       decoration: InputDecoration(
         labelText: 'Gender',
         filled: true,
@@ -239,9 +240,11 @@ class _ReceptionScreenState extends ConsumerState<ReceptionScreen> {
           borderSide: BorderSide.none,
         ),
       ),
-      items: ['Male', 'Female', 'Other']
-          .map((g) => DropdownMenuItem(value: g, child: Text(g)))
-          .toList(),
+      items: [
+        'Male',
+        'Female',
+        'Other',
+      ].map((g) => DropdownMenuItem(value: g, child: Text(g))).toList(),
       onChanged: (v) => setState(() => _gender = v ?? 'Male'),
     );
   }
