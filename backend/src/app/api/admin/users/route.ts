@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
     const { data, error } = await supabase
       .from("users")
       .select("id,email,full_name,role,is_active,created_at,updated_at")
-      .in("role", ["DOCTOR", "NURSE"])
+      .in("role", ["DOCTOR", "NURSE", "RECEPTION"])
       .order("role", { ascending: true })
       .order("full_name", { ascending: true });
 
