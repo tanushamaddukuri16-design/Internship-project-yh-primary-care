@@ -7,7 +7,7 @@ import '../features/auth/presentation/welcome_screen.dart';
 import '../features/auth/presentation/role_selection_screen.dart';
 import '../features/auth/presentation/role_login_screen.dart';
 import '../features/auth/providers/auth_providers.dart';
-import '../features/reception/presentation/reception_screen.dart';
+import '../features/Reception/presentation/reception_screen.dart';
 import '../features/admin/presentation/admin_screen.dart';
 import '../features/patients/presentation/patients_registration_screen.dart';
 import '../features/patients/presentation/patient_details_screen.dart';
