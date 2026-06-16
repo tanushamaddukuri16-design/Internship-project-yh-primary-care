@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const staffRoleSchema = z.enum(["DOCTOR", "NURSE"]);
+export const staffRoleSchema = z.enum(["DOCTOR", "NURSE", "RECEPTION"]);
 
 export const createStaffUserSchema = z.object({
   fullName: z.string().trim().min(2),
