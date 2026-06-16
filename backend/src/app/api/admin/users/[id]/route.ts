@@ -49,11 +49,11 @@ export async function PATCH(
       );
     }
 
-    if (!["DOCTOR", "NURSE"].includes(existingUser.role)) {
+    if (!["DOCTOR", "NURSE", "RECEPTION"].includes(existingUser.role)) {
       return NextResponse.json(
         {
           success: false,
-          message: "Only doctor and nurse users can be edited here",
+          message: "Only staff users can be edited here",
         },
         { status: 400 }
       );
@@ -169,7 +169,7 @@ export async function DELETE(
         updated_at: new Date().toISOString(),
       })
       .eq("id", id)
-      .in("role", ["DOCTOR", "NURSE"])
+      .in("role", ["DOCTOR", "NURSE", "RECEPTION"])
       .select("id,email,full_name,role,is_active,created_at,updated_at")
       .single();
 
