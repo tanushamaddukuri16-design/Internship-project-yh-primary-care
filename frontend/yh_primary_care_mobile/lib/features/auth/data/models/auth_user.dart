@@ -14,8 +14,9 @@ class AuthUser {
   bool get isDoctor => role.toUpperCase() == 'DOCTOR';
   bool get isNurse => role.toUpperCase() == 'NURSE';
   bool get isAdmin => role.toUpperCase() == 'ADMIN';
+  bool get isReception => role.toUpperCase() == 'RECEPTION';
 
-  bool get canRegisterPatients => isNurse || isAdmin;
+  bool get canRegisterPatients => isReception || isAdmin;
   bool get canRecordVitals => isNurse || isAdmin;
   bool get canAddNotes => isDoctor || isAdmin;
   bool get canManagePatientStatus => isDoctor || isAdmin;
@@ -30,6 +31,8 @@ class AuthUser {
         return 'Nurse';
       case 'ADMIN':
         return 'Admin';
+      case 'RECEPTION':
+        return 'Reception';
       default:
         return role;
     }

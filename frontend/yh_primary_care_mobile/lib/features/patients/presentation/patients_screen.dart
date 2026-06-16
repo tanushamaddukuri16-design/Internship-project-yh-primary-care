@@ -39,15 +39,7 @@ class PatientsScreen extends ConsumerWidget {
 
               const SizedBox(height: 30),
 
-              if (canRegister) ...[
-                _PatientActionCard(
-                  title: "Register Patient",
-                  subtitle: "Create a new patient record",
-                  icon: Icons.person_add_alt_1,
-                  onTap: () {
-                    context.push('/patients/register');
-                  },
-                ),
+              
 
                 const SizedBox(height: 16),
               ],
