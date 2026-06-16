@@ -7,6 +7,7 @@ import '../features/auth/presentation/welcome_screen.dart';
 import '../features/auth/presentation/role_selection_screen.dart';
 import '../features/auth/presentation/role_login_screen.dart';
 import '../features/auth/providers/auth_providers.dart';
+import '../features/reception/presentation/reception_screen.dart';
 import '../features/admin/presentation/admin_screen.dart';
 import '../features/patients/presentation/patients_registration_screen.dart';
 import '../features/patients/presentation/patient_details_screen.dart';
@@ -52,9 +53,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '/home';
       }
 
-      if (path == '/patients/register' && !user.canRegisterPatients) {
-        return '/home';
-      }
+       if (path == '/patients/register' && !user.canRegisterPatients) {
+          return '/home';
+        }
+
+        if (user.isReception && path != '/reception') {
+          return '/reception';
+        }
 
       if (path == '/patients/vitals' && !user.canRecordVitals) {
         return '/home';
@@ -91,6 +96,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           icon: Icons.healing,
         ),
       ),
+      GoRoute(
+          path: '/login/reception',
+          builder: (context, state) => const RoleLoginScreen(
+            role: 'Reception',
+            description: 'Register patients and generate patient IDs.',
+            icon: Icons.desk,
+          ),
+        ),
 
       GoRoute(
         path: '/login/admin',

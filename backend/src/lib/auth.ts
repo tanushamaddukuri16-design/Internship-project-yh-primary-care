@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 
-export type AuthRole = "DOCTOR" | "NURSE" | "ADMIN";
+export type AuthRole = "DOCTOR" | "NURSE" | "ADMIN" | "RECEPTION";
 
 export type AuthUser = {
   id: string;
@@ -18,7 +18,7 @@ export type AuthTokenPayload = {
   role: AuthRole;
 };
 
-const allowedRoles: AuthRole[] = ["DOCTOR", "NURSE", "ADMIN"];
+const allowedRoles: AuthRole[] = ["DOCTOR", "NURSE", "ADMIN", "RECEPTION"];
 
 export function normalizeRole(value: unknown): AuthRole | null {
   if (typeof value !== "string") {
