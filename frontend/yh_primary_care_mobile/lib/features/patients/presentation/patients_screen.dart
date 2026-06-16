@@ -37,12 +37,7 @@ class PatientsScreen extends ConsumerWidget {
                 style: TextStyle(color: Colors.grey.shade600),
               ),
 
-              const SizedBox(height: 30),
-
-              
-
-                const SizedBox(height: 16),
-              ],
+              const SizedBox(height: 30),             
 
               _PatientActionCard(
                 title: "Search Patients",
