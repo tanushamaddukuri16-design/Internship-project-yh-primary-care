@@ -39,9 +39,6 @@ class AdminScreen extends ConsumerWidget {
               final nurses = staffUsers
                   .where((user) => user.role == 'NURSE')
                   .length;
-              final nurses = staffUsers
-                  .where((user) => user.role == 'NURSE')
-                  .length;
               final receptionists = staffUsers
                   .where((user) => user.role == 'RECEPTION')
                   .length;
@@ -110,6 +107,12 @@ class AdminScreen extends ConsumerWidget {
                           value: nurses.toString(),
                           icon: Icons.healing_outlined,
                           color: const Color(0xFF16A34A),
+                        ),
+                        _MetricCard(
+                          label: 'Receptionists',
+                          value: receptionists.toString(),
+                          icon: Icons.contact_phone_outlined,
+                          color: const Color(0xFFF59E0B),
                         ),
                         _MetricCard(
                           label: 'Active',
@@ -951,6 +954,8 @@ Future<void> _toggleActive(
 
 IconData _roleIcon(String role) {
   return role == 'NURSE'
-      ? Icons.healing_outlined
+    ? Icons.healing_outlined
+    : role == 'RECEPTION'
+      ? Icons.contact_phone_outlined
       : Icons.medical_services_outlined;
 }
