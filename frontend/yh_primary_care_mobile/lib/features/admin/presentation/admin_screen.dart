@@ -39,6 +39,12 @@ class AdminScreen extends ConsumerWidget {
               final nurses = staffUsers
                   .where((user) => user.role == 'NURSE')
                   .length;
+              final nurses = staffUsers
+                  .where((user) => user.role == 'NURSE')
+                  .length;
+              final receptionists = staffUsers
+                  .where((user) => user.role == 'RECEPTION')
+                  .length;
               final active = staffUsers.where((user) => user.isActive).length;
               final inactive = staffUsers.length - active;
 
@@ -415,7 +421,7 @@ class _EditStaffSheetState extends State<_EditStaffSheet> {
   late final _emailController = TextEditingController(
     text: widget.staffUser.email,
   );
-  late String _role = widget.staffUser.role == 'NURSE' ? 'NURSE' : 'DOCTOR';
+  late String _role = widget.staffUser.role == 'NURSE' ? 'NURSE' : widget.staffUser.role == 'RECEPTION' ? 'RECEPTION' : 'DOCTOR';
   late bool _isActive = widget.staffUser.isActive;
 
   @override
@@ -626,6 +632,7 @@ class _RoleDropdown extends StatelessWidget {
           items: const [
             DropdownMenuItem(value: 'DOCTOR', child: Text('Doctor')),
             DropdownMenuItem(value: 'NURSE', child: Text('Nurse')),
+            DropdownMenuItem(value: 'RECEPTION', child: Text('Reception')),
           ],
           onChanged: onChanged,
         ),

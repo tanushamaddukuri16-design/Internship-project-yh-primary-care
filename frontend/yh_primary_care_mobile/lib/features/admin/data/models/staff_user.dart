@@ -23,6 +23,8 @@ class StaffUser {
         return 'Doctor';
       case 'NURSE':
         return 'Nurse';
+      case 'RECEPTION':
+        return 'Reception';
       default:
         return role;
     }
