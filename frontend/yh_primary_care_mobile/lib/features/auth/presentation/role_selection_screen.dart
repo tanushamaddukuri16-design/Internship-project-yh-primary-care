@@ -75,17 +75,6 @@ class RoleSelectionScreen extends StatelessWidget {
               const SizedBox(height: 20),
 
                 _RoleCard(
-                  icon: Icons.admin_panel_settings,
-                  title: "Admin",
-                  subtitle: "Manage users & system settings",
-                  onTap: () {
-                    context.push('/login/admin');
-                  },
-                ),
-
-                const SizedBox(height: 20),
-
-                _RoleCard(
                   icon: Icons.desk,
                   title: "Reception",
                   subtitle: "Register patients & generate IDs",
