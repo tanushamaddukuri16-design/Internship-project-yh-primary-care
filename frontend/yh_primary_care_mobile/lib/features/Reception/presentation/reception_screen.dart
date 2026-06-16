@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../patients/data/patient_service.dart';
-import '../../patients/data/models/patient.dart';rt';
+import '../../patients/data/models/patient.dart'; 
 
 class ReceptionScreen extends ConsumerStatefulWidget {
   const ReceptionScreen({super.key});
