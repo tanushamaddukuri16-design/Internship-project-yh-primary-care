@@ -23,9 +23,7 @@ export async function POST(
     );
 
     const { id } = await context.params;
-
     const body = await req.json();
-
     const parsed = createVitalsSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -40,6 +38,7 @@ export async function POST(
 
     const vitals = parsed.data;
 
+    // Insert vital signs including new case type + AVPU fields
     const { data: vitalRecord, error } = await supabase
       .from("vital_signs")
       .insert({
@@ -52,6 +51,9 @@ export async function POST(
         respiratory_rate: vitals.respiratoryRate,
         gcs: vitals.gcs,
         symptoms: vitals.symptoms ?? null,
+        case_type: vitals.caseType ?? null,
+        avpu: vitals.avpu ?? "A",
+        case_type_custom: vitals.caseTypeCustom ?? null,
         recorded_by: authUser.id,
       })
       .select()
@@ -59,6 +61,7 @@ export async function POST(
 
     if (error) throw error;
 
+    // Calculate priority using full Yashoda protocol
     const triage = calculatePriority({
       systolicBp: vitals.systolicBp,
       spo2: vitals.spo2,
@@ -66,19 +69,26 @@ export async function POST(
       gcs: vitals.gcs,
       respiratoryRate: vitals.respiratoryRate,
       temperature: vitals.temperature,
+      caseType: vitals.caseType ?? null,
+      avpu: vitals.avpu ?? "A",
+      caseTypeCustom: vitals.caseTypeCustom ?? null,
     });
 
+    // Save triage assessment with new fields
     await supabase
       .from("triage_assessments")
       .insert({
         patient_id: id,
-
         vital_sign_id: vitalRecord.id,
         priority_level: triage.priority,
         severity_score: triage.score,
         assessment_reason: triage.reason,
+        case_type: vitals.caseType ?? null,
+        avpu: vitals.avpu ?? "A",
+        priority_source: triage.prioritySource,
       });
 
+    // Update patient's current priority
     await supabase
       .from("patients")
       .update({
@@ -92,16 +102,15 @@ export async function POST(
       priority: triage.priority,
       score: triage.score,
       reason: triage.reason,
+      prioritySource: triage.prioritySource,
+      flags: triage.flags,
     });
   } catch (err) {
     const authResponse = authErrorResponse(err);
-
     if (authResponse) {
       return authResponse;
     }
-
     console.error(err);
-
     return NextResponse.json(
       {
         success: false,

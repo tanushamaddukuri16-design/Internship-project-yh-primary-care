@@ -133,6 +133,10 @@ class PatientService {
     required int respiratoryRate,
     required int gcs,
     String? symptoms,
+    // New triage fields
+    String? caseType,
+    String avpu = 'A',
+    String? caseTypeCustom,
   }) async {
     final uri = Uri.parse('${ApiConstants.baseUrl}/patients/$patientId/vitals');
 
@@ -151,6 +155,10 @@ class PatientService {
         'respiratoryRate': respiratoryRate,
         'gcs': gcs,
         if (symptoms != null && symptoms.isNotEmpty) 'symptoms': symptoms,
+        if (caseType != null) 'caseType': caseType,
+        'avpu': avpu,
+        if (caseTypeCustom != null && caseTypeCustom.isNotEmpty)
+          'caseTypeCustom': caseTypeCustom,
       }),
     );
 
