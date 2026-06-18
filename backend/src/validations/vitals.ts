@@ -15,6 +15,11 @@ export const createVitalsSchema = z.object({
   gcs: z.number().int().min(3).max(15),
 
   symptoms: z.string().optional(),
+
+  // New fields for Yashoda triage protocol
+  caseType: z.string().optional().nullable(),
+  avpu: z.enum(["A", "V", "P", "U"]).optional().default("A"),
+  caseTypeCustom: z.string().optional().nullable(),
 });
 
 export type CreateVitalsDto =
