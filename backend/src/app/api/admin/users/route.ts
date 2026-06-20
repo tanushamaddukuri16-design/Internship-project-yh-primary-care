@@ -91,18 +91,24 @@ export async function POST(req: NextRequest) {
 
     createdAuthUserId = authData.user.id;
 
+    const now = new Date().toISOString();
+
     const { data: user, error } = await supabase
-  .from("users")
-  .update({
-    email: normalizedEmail,
-    password_hash: passwordHash,
-    full_name: fullName,
-    role,
-    is_active: true,
-  })
-  .eq("id", authData.user.id)
-  .select("id,email,full_name,role,is_active,created_at,updated_at")
-  .single();
+      .from("users")
+      .upsert(
+        {
+          id: authData.user.id,
+          email: normalizedEmail,
+          password_hash: passwordHash,
+          full_name: fullName,
+          role,
+          is_active: true,
+          updated_at: now,
+        },
+        { onConflict: "id" }
+      )
+      .select("id,email,full_name,role,is_active,created_at,updated_at")
+      .single();
 
     if (error) {
       throw error;
