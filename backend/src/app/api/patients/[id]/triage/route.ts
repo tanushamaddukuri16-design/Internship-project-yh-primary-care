@@ -1,102 +1,170 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabase } from "@/lib/supabase";
-import { z } from "zod";
-import {
-  authenticateRequest,
-  authErrorResponse,
-  requireAnyRole,
-} from "@/lib/auth";
+import { authenticateRequest, authErrorResponse, requireAnyRole } from "@/lib/auth";
+import { overrideTriageSchema } from "@/validations/vitals";
 
-const overrideTriageSchema = z.object({
-  priorityLevel: z.enum(["P1", "P2", "P3", "P4", "P5"]),
-  overrideReason: z.string().optional(),
-});
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    authenticateRequest(req);
+    const { id } = await params;
+
+    const { data: patient, error: patientError } = await supabase
+      .from("patients")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (patientError || !patient) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Patient not found",
+        },
+        { status: 404 }
+      );
+    }
+
+    const { data: vitalsHistory } = await supabase
+      .from("vital_signs")
+      .select("*")
+      .eq("patient_id", id)
+      .order("recorded_at", {
+        ascending: false,
+      });
+
+    const { data: triageHistory } = await supabase
+      .from("triage_assessments")
+      .select("*")
+      .eq("patient_id", id)
+      .order("calculated_at", {
+        ascending: false,
+      });
+
+    return NextResponse.json({
+      success: true,
+      patient,
+      latestVitals: vitalsHistory?.[0] ?? null,
+      latestTriage: triageHistory?.[0] ?? null,
+      vitalsHistory: vitalsHistory ?? [],
+      triageHistory: triageHistory ?? [],
+    });
+  } catch (error) {
+    const authResponse = authErrorResponse(error);
+    if (authResponse) {
+      return authResponse;
+    }
+    console.error(error);
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Failed to fetch patient details",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
+}
 
 export async function PATCH(
   req: NextRequest,
-  context: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const authUser = authenticateRequest(req);
-    requireAnyRole(
-      authUser,
-      ["DOCTOR", "ADMIN"],
-      "Only doctors can override triage priority"
-    );
+    const user = authenticateRequest(req);
+    requireAnyRole(user, ["DOCTOR"], "Only doctors can override triage priority");
 
-    const { id: patientId } = await context.params;
-    const body = await req.json();
-    const parsed = overrideTriageSchema.safeParse(body);
+    const { id } = await params;
+    const json = await req.json();
+    const parsed = overrideTriageSchema.safeParse(json);
 
     if (!parsed.success) {
       return NextResponse.json(
-        { success: false, errors: parsed.error.flatten() },
+        {
+          success: false,
+          message: "Invalid override payload",
+          errors: parsed.error.flatten(),
+        },
         { status: 400 }
       );
     }
 
     const { priorityLevel, overrideReason } = parsed.data;
 
-    // Find the latest triage assessment for this patient
-    const { data: latestTriage, error: fetchError } = await supabase
+    // Get patient's latest vitals, since vital_sign_id is required
+    const { data: latestVitals } = await supabase
+      .from("vital_signs")
+      .select("*")
+      .eq("patient_id", id)
+      .order("recorded_at", { ascending: false })
+      .limit(1)
+      .single();
+
+    if (!latestVitals) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Cannot override triage before vitals are recorded",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Get patient's latest triage row, to carry forward case_type/avpu/severity
+    const { data: latestTriage } = await supabase
       .from("triage_assessments")
-      .select("id, assessment_reason")
-      .eq("patient_id", patientId)
+      .select("*")
+      .eq("patient_id", id)
       .order("calculated_at", { ascending: false })
       .limit(1)
       .single();
 
-    if (fetchError || !latestTriage) {
+    const { data: newTriage, error: insertError } = await supabase
+      .from("triage_assessments")
+      .insert({
+        patient_id: id,
+        vital_sign_id: latestVitals.id,
+        priority_level: priorityLevel,
+        severity_score: latestTriage?.severity_score ?? 0,
+        assessment_reason: overrideReason
+          ? `Manually overridden by doctor: ${overrideReason}`
+          : "Manually overridden by doctor",
+        case_type: latestTriage?.case_type ?? null,
+        avpu: latestTriage?.avpu ?? null,
+        priority_source: "manual_override",
+        overridden_by: user.id,
+        override_reason: overrideReason ?? null,
+        calculated_at: new Date().toISOString(),
+      })
+      .select()
+      .single();
+
+    if (insertError || !newTriage) {
+      console.error(insertError);
       return NextResponse.json(
-        { success: false, message: "No triage assessment found for this patient" },
-        { status: 404 }
+        {
+          success: false,
+          message: "Failed to save triage override",
+        },
+        { status: 500 }
       );
     }
 
-    // Build updated reason string noting the doctor override
-    const overrideNote = overrideReason
-      ? `Doctor override to ${priorityLevel}: ${overrideReason}`
-      : `Doctor override to ${priorityLevel}`;
-
-    const updatedReason = latestTriage.assessment_reason
-      ? `${latestTriage.assessment_reason}. ${overrideNote}`
-      : overrideNote;
-
-    // Update the latest triage assessment
-    const { error: triageUpdateError } = await supabase
-      .from("triage_assessments")
-      .update({
-        priority_level: priorityLevel,
-        assessment_reason: updatedReason,
-        priority_source: "doctor_override",
-      })
-      .eq("id", latestTriage.id);
-
-    if (triageUpdateError) throw triageUpdateError;
-
-    // Sync patient's current_priority
-    const { error: patientUpdateError } = await supabase
-      .from("patients")
-      .update({
-        current_priority: priorityLevel,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", patientId);
-
-    if (patientUpdateError) throw patientUpdateError;
-
-    return NextResponse.json({
-      success: true,
-      priorityLevel,
-      message: `Priority updated to ${priorityLevel}`,
-    });
-  } catch (err) {
-    const authResponse = authErrorResponse(err);
-    if (authResponse) return authResponse;
-
-    console.error(err);
+    return NextResponse.json({ success: true, triage: newTriage });
+  } catch (error) {
+    const authResponse = authErrorResponse(error);
+    if (authResponse) {
+      return authResponse;
+    }
+    console.error(error);
     return NextResponse.json(
-      { success: false, message: "Failed to update triage priority" },
+      {
+        success: false,
+        message: "Failed to override triage priority",
+      },
       { status: 500 }
     );
   }
