@@ -53,13 +53,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         return '/home';
       }
 
-       if (path == '/patients/register' && !user.canRegisterPatients) {
-          return '/home';
-        }
+      if (path == '/patients/register' && !user.canRegisterPatients) {
+        return '/home';
+      }
 
-        if (user.isReception && path != '/reception') {
-          return '/reception';
-        }
+      if (user.isReception && path != '/reception') {
+        return '/reception';
+      }
 
       if (path == '/patients/vitals' && !user.canRecordVitals) {
         return '/home';
@@ -92,18 +92,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/login/nurse',
         builder: (context, state) => const RoleLoginScreen(
           role: 'Nurse',
-          description: 'Register patients, record vitals and manage intake.',
+          description: 'Record vitals and support clinical intake.',
           icon: Icons.healing,
         ),
       ),
       GoRoute(
-          path: '/login/reception',
-          builder: (context, state) => const RoleLoginScreen(
-            role: 'Reception',
-            description: 'Register patients and generate patient IDs.',
-            icon: Icons.desk,
-          ),
+        path: '/login/reception',
+        builder: (context, state) => const RoleLoginScreen(
+          role: 'Reception',
+          description: 'Register patients and generate patient IDs.',
+          icon: Icons.desk,
         ),
+      ),
 
       GoRoute(
         path: '/login/admin',
@@ -119,6 +119,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/home', builder: (context, state) => const AppShell()),
 
       GoRoute(path: '/admin', builder: (context, state) => const AdminScreen()),
+
+      GoRoute(
+        path: '/reception',
+        builder: (context, state) => const ReceptionScreen(),
+      ),
 
       GoRoute(
         path: '/patients/register',

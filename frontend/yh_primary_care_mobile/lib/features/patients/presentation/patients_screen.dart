@@ -2,16 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../auth/providers/auth_providers.dart';
-
 class PatientsScreen extends ConsumerWidget {
   const PatientsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider);
-    final canRegister = user?.canRegisterPatients ?? false;
-
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
 
@@ -37,7 +32,7 @@ class PatientsScreen extends ConsumerWidget {
                 style: TextStyle(color: Colors.grey.shade600),
               ),
 
-              const SizedBox(height: 30),             
+              const SizedBox(height: 30),
 
               _PatientActionCard(
                 title: "Search Patients",

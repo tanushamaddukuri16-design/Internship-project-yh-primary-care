@@ -66,4 +66,5 @@ Roles:
 
 - `admin`: manage staff users
 - `doctor`: review patients, change treatment status, add notes
-- `nurse`: register patients and record vitals
+- `nurse`: record patient vitals
+- `reception`: register patients
