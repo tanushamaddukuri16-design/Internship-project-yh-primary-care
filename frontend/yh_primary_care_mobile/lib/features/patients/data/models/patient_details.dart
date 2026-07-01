@@ -96,6 +96,7 @@ class TriageAssessment {
   final int severityScore;
   final String assessmentReason;
   final DateTime? calculatedAt;
+  final String? prioritySource;
 
   TriageAssessment({
     required this.id,
@@ -105,6 +106,7 @@ class TriageAssessment {
     required this.severityScore,
     required this.assessmentReason,
     required this.calculatedAt,
+    this.prioritySource,
   });
 
   factory TriageAssessment.fromJson(Map<String, dynamic> json) {
@@ -123,6 +125,7 @@ class TriageAssessment {
       calculatedAt: _dateTimeValue(
         json['calculated_at'] ?? json['calculatedAt'],
       ),
+      prioritySource: json['priority_source']?.toString(),
     );
   }
 }

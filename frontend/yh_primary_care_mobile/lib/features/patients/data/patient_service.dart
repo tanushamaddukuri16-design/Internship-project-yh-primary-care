@@ -1,14 +1,56 @@
-  Future<void> overrideTriage({
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import '../../../core/constants/api_constants.dart';
+import 'models/patient.dart';
+import 'models/patient_details.dart';
+import 'models/patient_note.dart';
+import 'models/triage_result.dart';
+
+class PatientService {
+  Future<List<Patient>> getPatients({
     required String token,
-    required String patientId,
-    required String priorityLevel,
-    String? overrideReason,
+    int page = 1,
+    int limit = 20,
   }) async {
-    final uri = Uri.parse(
-      '${ApiConstants.baseUrl}/patients/$patientId/triage',
+    final uri = Uri.parse('${ApiConstants.baseUrl}/patients').replace(
+      queryParameters: {'page': page.toString(), 'limit': limit.toString()},
     );
 
-    final response = await http.patch(
+    final response = await http.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to load patients');
+    }
+
+    final body = jsonDecode(response.body);
+
+    if (body['success'] == false) {
+      throw Exception(body['message'] ?? 'Failed to load patients');
+    }
+
+    final patients = (body['patients'] as List?) ?? [];
+
+    return patients.map((e) => Patient.fromJson(e)).toList();
+  }
+
+  Future<List<Patient>> searchPatients(
+    String query, {
+    required String token,
+  }) async {
+    final uri = Uri.parse(
+      '${ApiConstants.baseUrl}/patients/search',
+    ).replace(queryParameters: {'search': query});
+
+    final response = await http.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+
     final body = jsonDecode(response.body);
 
     if (response.statusCode != 200 || body['success'] == false) {
@@ -105,9 +147,6 @@
         'Authorization': 'Bearer $token',
       },
       body: jsonEncode({
-        'priorityLevel': priorityLevel,
-        if (overrideReason != null && overrideReason.isNotEmpty)
-          'overrideReason': overrideReason,
         'systolicBp': systolicBp,
         'diastolicBp': diastolicBp,
         'heartRate': heartRate,
@@ -120,6 +159,118 @@
         'avpu': avpu,
         if (caseTypeCustom != null && caseTypeCustom.isNotEmpty)
           'caseTypeCustom': caseTypeCustom,
+      }),
+    );
+
+    final body = jsonDecode(response.body);
+
+    if (response.statusCode < 200 ||
+        response.statusCode >= 300 ||
+        body['success'] == false) {
+      throw Exception(body['message'] ?? 'Failed to save vitals');
+    }
+
+    return TriageResult.fromJson(body);
+  }
+
+  Future<List<PatientNote>> getPatientNotes(
+    String patientId, {
+    required String token,
+  }) async {
+    final uri = Uri.parse('${ApiConstants.baseUrl}/patients/$patientId/notes');
+
+    final response = await http.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to load patient notes');
+    }
+
+    final body = jsonDecode(response.body);
+
+    if (body['success'] == false) {
+      throw Exception(body['message'] ?? 'Failed to load patient notes');
+    }
+
+    final notes = (body['notes'] as List?) ?? [];
+
+    return notes.map((e) => PatientNote.fromJson(e)).toList();
+  }
+
+  Future<PatientNote> addPatientNote({
+    required String patientId,
+    required String token,
+    required String note,
+  }) async {
+    final uri = Uri.parse('${ApiConstants.baseUrl}/patients/$patientId/notes');
+
+    final response = await http.post(
+      uri,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({'note': note}),
+    );
+
+    final body = jsonDecode(response.body);
+
+    if (response.statusCode < 200 ||
+        response.statusCode >= 300 ||
+        body['success'] == false) {
+      throw Exception(body['message'] ?? 'Failed to add note');
+    }
+
+    return PatientNote.fromJson(body['note']);
+  }
+
+  Future<Patient> updatePatientStatus({
+    required String patientId,
+    required String token,
+    required String status,
+  }) async {
+    final uri = Uri.parse('${ApiConstants.baseUrl}/patients/$patientId/status');
+
+    final response = await http.patch(
+      uri,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({'status': status}),
+    );
+
+    final body = jsonDecode(response.body);
+
+    if (response.statusCode < 200 ||
+        response.statusCode >= 300 ||
+        body['success'] == false) {
+      throw Exception(body['message'] ?? 'Failed to update patient status');
+    }
+
+    return Patient.fromJson(body['patient']);
+  }
+
+  Future<void> overrideTriage({
+    required String token,
+    required String patientId,
+    required String priorityLevel,
+    String? overrideReason,
+  }) async {
+    final uri = Uri.parse('${ApiConstants.baseUrl}/patients/$patientId/triage');
+
+    final response = await http.patch(
+      uri,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'priorityLevel': priorityLevel,
+        if (overrideReason != null && overrideReason.isNotEmpty)
+          'overrideReason': overrideReason,
       }),
     );
 
